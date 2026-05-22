@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบขออนุมัติใช้รถยนต์ส่วนกลาง - เทศบาล</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b132b">
+    </head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-4xl mx-auto space-y-6">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-950">
+            <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+                <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center border border-blue-100 text-2xl">
+                    🏛️
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-blue-950">ระบบขออนุมัติใช้รถยนต์ส่วนกลางอิเล็กทรอนิกส์</h1>
+                    <p class="text-xs text-amber-600 font-medium mt-0.5">สำนักงานเทศบาลตำบลเวียงยอง</p>
+                </div>
+            </div>
+            <a href="admin.html" class="mt-4 sm:mt-0 bg-blue-950 text-amber-400 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-slate-900 transition shadow-sm">
+                ⚙️ ระบบงานสารบรรณ (แอดมิน)
+            </a>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+                <span class="text-amber-500 text-lg">■</span>
+                <h2 class="text-base font-bold text-blue-950">บันทึกข้อความคำขออนุญาตใช้รถยนต์ส่วนกลาง</h2>
+            </div>
+            
+            <form id="booking-form" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">ชื่อ-สกุล ผู้ขออนุมัติ / รหัสพนักงาน</label>
+                        <input type="text" id="user_id" required class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50/50 focus:outline-none focus:border-blue-900 focus:bg-white transition" placeholder="ตัวอย่าง: นายธนวัฒน์ มาดี (กองช่าง)">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">รายการรถยนต์ที่พร้อมปฏิบัติงาน</label>
+                        <select id="vehicle_id" required class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50/50 focus:outline-none focus:border-blue-900 focus:bg-white transition">
+                            </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">วัตถุประสงค์ในการขอใช้รถยนต์</label>
+                        <input type="text" id="purpose" required class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50/50 focus:outline-none focus:border-blue-900 focus:bg-white transition" placeholder="เช่น ออกตรวจพื้นที่หน้างาน, ขนย้ายอุปกรณ์ระบบเครือข่าย">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">สถานที่ปลายทาง / ส่วนราชการที่ไปติดต่อ</label>
+                        <input type="text" id="destination" required class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50/50 focus:outline-none focus:border-blue-900 focus:bg-white transition" placeholder="เช่น ชุมชนในเขตเทศบาล, สำนักงานจังหวัด">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">วัน/เวลา ที่เริ่มออกเดินทาง</label>
+                        <input type="date" id="start_date" required class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50/50 focus:outline-none focus:border-blue-900 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">วัน/เวลา ที่สิ้นสุดการเดินทาง</label>
+                        <input type="date" id="end_date" required class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50/50 focus:outline-none focus:border-blue-900 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-blue-950 hover:bg-slate-900 text-amber-400 font-bold py-3 rounded-lg text-sm transition shadow-md cursor-pointer tracking-wide">
+                        ส่งบันทึกคำขออนุมัติ
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex items-center gap-2 mb-1 border-b border-slate-100 pb-3">
+                <span class="text-amber-500 text-lg">■</span>
+                <h2 class="text-base font-bold text-blue-950">ตรวจสอบสถานะและผลการอนุมัติ</h2>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">ระบุชื่อหรือรหัสผู้ขออนุมัติเพื่อติดตามสถานะการจัดสรรยานพาหนะจากส่วนกลาง</p>
+            
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="search_user_id" class="flex-1 border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-blue-900" placeholder="กรอกชื่อ-สกุล หรือรหัสผู้ขออนุมัติ">
+                <button onclick="checkUserStatus()" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer shadow-sm">
+                    🔍 ตรวจสอบ
+                </button>
+            </div>
+
+            <div id="status-result-box" class="hidden overflow-x-auto border border-slate-150 rounded-lg mt-4">
+                <table class="w-full text-left border-collapse text-xs md:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-semibold">
+                            <th class="p-3">รหัสยานพาหนะ</th>
+                            <th class="p-3">วัตถุประสงค์ / ปลายทาง</th>
+                            <th class="p-3">กำหนดการเดินทาง</th>
+                            <th class="p-3 text-center">สถานะผลการพิจารณา</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-status-list" class="divide-y divide-slate-100 text-slate-700">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="text-[11px] text-center text-slate-400">
+            ระบบนี้เป็นส่วนหนึ่งของงานบริหารทั่วไป ควบคุมการใช้งานตามระเบียบกระทรวงมหาดไทยว่าด้วยการใช้และรักษารถยนต์ขององค์กรปกครองส่วนท้องถิ่น พ.ศ. 2548
+        </p>
+
+    </div>
+
+    <script>
+        // 🌟 ส่วนที่เพิ่มสำหรับ PWA (สั่งเปิดระบบแอปเบื้องหลัง) 🌟
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('PWA Service Worker พร้อมทำงาน!', reg))
+                    .catch(err => console.error('PWA Service Worker เกิดข้อผิดพลาด:', err));
+            });
+        }
+        // -----------------------------------------------------
+
+        const BASE_URL = 'http://localhost:3000/api'; // ⚠️ อย่าลืมเปลี่ยนเป็น URL จริงตอนเอาขึ้นเว็บนะครับ
+
+        async function loadAvailableVehicles() {
+            try {
+                const response = await fetch(`${BASE_URL}/vehicles`);
+                const vehicles = await response.json();
+                const select = document.getElementById('vehicle_id');
+                
+                select.innerHTML = '<option value="">-- กรุณาเลือกยานพาหนะที่พร้อมใช้งาน --</option>';
+
+                if (vehicles.length === 0) {
+                    select.innerHTML = '<option value="">❌ ไม่มีรถยนต์ส่วนกลางว่างในขณะนี้</option>';
+                    return;
+                }
+
+                vehicles.forEach(car => {
+                    const option = document.createElement('option');
+                    option.value = car.id;
+                    option.textContent = `🚘 หมายเลข ID: ${car.id} [สถานะ: ${car.status === 'available' ? 'พร้อมประจำการ' : car.status}]`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+            }
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const bookingData = {
+                user_id: document.getElementById('user_id').value,
+                vehicle_id: parseInt(document.getElementById('vehicle_id').value),
+                purpose: document.getElementById('purpose').value,
+                destination: document.getElementById('destination').value,
+                start_date: document.getElementById('start_date').value,
+                end_date: document.getElementById('end_date').value
+            };
+
+            if (!bookingData.vehicle_id) {
+                alert('กรุณาเลือกรารถยนต์ส่วนกลางด้วยครับ');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/bookings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+
+                if (response.ok) {
+                    alert('📝 บันทึกคำขออนุมัติสำเร็จ! ส่งเรื่องเข้าสู่ระบบสารบรรณกลางเรียบร้อยแล้ว');
+                    document.getElementById('booking-form').reset();
+                    loadAvailableVehicles();
+                } else {
+                    const err = await response.json();
+                    alert('เกิดข้อผิดพลาด: ' + err.error);
+                }
+            } catch (error) {
+                alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เทศบาลได้: ' + error.message);
+            }
+        });
+
+        async function checkUserStatus() {
+            const searchInput = document.getElementById('search_user_id').value.trim();
+            if (!searchInput) {
+                alert('กรุณากรอกชื่อหรือรหัสผู้ขออนุมัติก่อนค้นหาครับ');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/bookings`);
+                const allBookings = await response.json();
+                
+                const userBookings = allBookings.filter(b => b.user_id && b.user_id.toLowerCase().includes(searchInput.toLowerCase()));
+                
+                const resultBox = document.getElementById('status-result-box');
+                const tbody = document.getElementById('user-status-list');
+                
+                resultBox.classList.remove('hidden');
+                tbody.innerHTML = '';
+
+                if (userBookings.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">❌ ไม่พบประวัติคำขออนุมัติภายใต้ชื่อนี้ในระบบ</td></tr>`;
+                    return;
+                }
+
+                userBookings.forEach(booking => {
+                    let statusBadge = '';
+                    if (booking.status === 'pending') {
+                        statusBadge = `<span class="bg-amber-50 text-amber-700 px-3 py-1 rounded border border-amber-200 text-xs font-medium">รอเสนออนุมัติ</span>`;
+                    } else if (booking.status === 'approved') {
+                        statusBadge = `<span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded border border-emerald-200 text-xs font-medium">อนุมัติแล้ว</span>`;
+                    } else if (booking.status === 'rejected') {
+                        statusBadge = `<span class="bg-rose-50 text-rose-700 px-3 py-1 rounded border border-rose-200 text-xs font-medium">ไม่อนุมัติ/ตีกลับ</span>`;
+                    } else if (booking.status === 'completed') {
+                        statusBadge = `<span class="bg-slate-100 text-slate-700 px-3 py-1 rounded border border-slate-200 text-xs font-medium">เสร็จสิ้นภารกิจ (คืนรถ)</span>`;
+                    }
+
+                    const startDate = new Date(booking.start_date).toLocaleDateString('th-TH');
+                    const endDate = new Date(booking.end_date).toLocaleDateString('th-TH');
+
+                    const row = `
+                        <tr class="hover:bg-slate-50 transition text-xs md:text-sm">
+                            <td class="p-3 text-slate-500 font-medium">คันหมายเลข ID: ${booking.vehicle_id}</td>
+                            <td class="p-3">
+                                <div class="font-semibold text-slate-800">${booking.purpose}</div>
+                                <div class="text-xs text-slate-400">📍 ปลายทาง: ${booking.destination}</div>
+                            </td>
+                            <td class="p-3 text-xs text-slate-500">
+                                <div><b>เริ่ม:</b> ${startDate}</div>
+                                <div><b>ถึง:</b> ${endDate}</div>
+                            </td>
+                            <td class="p-3 text-center">${statusBadge}</td>
+                        </tr>
+                    `;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+
+            } catch (error) {
+                alert('เกิดข้อผิดพลาดในการดึงข้อมูลสถานะ: ' + error.message);
+            }
+        }
+
+        window.onload = loadAvailableVehicles;
+    </script>
+</body>
+</html>

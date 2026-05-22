@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการอนุมัติและสารบรรณยานพาหนะส่วนกลาง (Admin)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-6xl mx-auto space-y-6">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-950">
+            <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+                <div class="w-14 h-14 bg-amber-50 rounded-full flex items-center justify-center border border-amber-100 text-2xl">
+                    🏛️
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-blue-950">ระบบจัดการอนุมัติและสารบรรณยานพาหนะส่วนกลาง</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบและควบคุมการขออนุมัติใช้รถยนต์ส่วนกลาง สำนักงานเทศบาล</p>
+                </div>
+            </div>
+            <a href="index.html" class="mt-4 sm:mt-0 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-slate-200 transition shadow-sm">
+                <- กลับไปหน้าขอจองรถ
+            </a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex items-center gap-2">
+                <span class="text-amber-500 text-base">■</span>
+                <h2 class="text-sm font-bold text-blue-950">ทะเบียนรายการคำขออนุญาตใช้ยานพาหนะส่วนกลางทั้งหมด</h2>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs md:text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                            <th class="p-4">ผู้ขออนุมัติ (ID)</th>
+                            <th class="p-4">รหัสรถ</th>
+                            <th class="p-4">วัตถุประสงค์ / ปลายทาง</th>
+                            <th class="p-4">วันที่เดินทาง</th>
+                            <th class="p-4 text-center">สถานะการเสนอ</th>
+                            <th class="p-4 text-center">การจัดการสารบรรณ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booking-list" class="divide-y divide-slate-100 text-slate-700">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/bookings';
+
+        // 1. ฟังก์ชันดึงรายการจองทั้งหมดมาแสดง
+        async function fetchBookings() {
+            try {
+                const response = await fetch(API_URL);
+                const bookings = await response.json();
+                const tbody = document.getElementById('booking-list');
+                tbody.innerHTML = ''; // เคลียร์ตารางเก่า
+
+                if (bookings.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">ยังไม่มีประวัติการบันทึกคำขอในระบบ</td></tr>`;
+                    return;
+                }
+
+                bookings.forEach(booking => {
+                    let statusBadge = '';
+                    // ปรับคำศัพท์สถานะและสีสันให้มีความเป็นทางการขึ้น
+                    if (booking.status === 'pending') {
+                        statusBadge = `<span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-semibold">รอเสนออนุมัติ</span>`;
+                    } else if (booking.status === 'approved') {
+                        statusBadge = `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">อนุมัติแล้ว</span>`;
+                    } else if (booking.status === 'rejected') {
+                        statusBadge = `<span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-semibold">ไม่อนุมัติ/ตีกลับ</span>`;
+                    } else if (booking.status === 'completed') {
+                        statusBadge = `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-semibold">เสร็จสิ้นภารกิจ</span>`;
+                    }
+
+                    // ส่วนของปุ่มกดจัดการสถานะคำขอ (ปรับดีไซน์ปุ่มเป็นสีทางการ และเปลี่ยนปุ่มคืนรถเป็นกรมท่า-ทอง)
+                    let actionButtons = '-';
+                    if (booking.status === 'pending') {
+                        actionButtons = `
+                            <div class="flex justify-center gap-2">
+                                <button onclick="updateStatus('${booking.id}', 'approved', '${booking.vehicle_id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm">อนุมัติ</button>
+                                <button onclick="updateStatus('${booking.id}', 'rejected', '${booking.vehicle_id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm">ปฏิเสธ</button>
+                            </div>
+                        `;
+                    } else if (booking.status === 'approved') {
+                        actionButtons = `
+                            <div class="flex justify-center">
+                                <button onclick="updateStatus('${booking.id}', 'completed', '${booking.vehicle_id}')" class="bg-blue-950 hover:bg-slate-900 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm">
+                                    🏁 คืนรถสำเร็จ
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    const startDate = new Date(booking.start_date).toLocaleDateString('th-TH');
+                    const endDate = new Date(booking.end_date).toLocaleDateString('th-TH');
+
+                    const row = `
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="p-4 font-medium text-slate-900">${booking.user_id}</td>
+                            <td class="p-4 text-slate-500 font-mono">ID: ${booking.vehicle_id}</td>
+                            <td class="p-4">
+                                <div class="font-medium text-slate-800">${booking.purpose}</div>
+                                <div class="text-xs text-slate-400 mt-0.5">📍 ปลายทาง: ${booking.destination}</div>
+                            </td>
+                            <td class="p-4 text-xs text-slate-500">
+                                <div><b>ไป:</b> ${startDate}</div>
+                                <div class="mt-0.5"><b>กลับ:</b> ${endDate}</div>
+                            </td>
+                            <td class="p-4 text-center">${statusBadge}</td>
+                            <td class="p-4 text-center">${actionButtons}</td>
+                        </tr>
+                    `;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+            } catch (error) {
+                console.error('Error fetching bookings:', error);
+            }
+        }
+
+        // 2. ฟังก์ชันอัปเดตสถานะการจอง
+        async function updateStatus(bookingId, newStatus, vehicleId) {
+            let statusText = newStatus === 'approved' ? 'อนุมัติ' : (newStatus === 'completed' ? 'เสร็จสิ้นภารกิจและรับคืนยานพาหนะ' : 'ไม่อนุมัติ/ตีกลับคำขอ');
+            if(!confirm(`คุณแน่ใจใช่ไหมที่จะเปลี่ยนสถานะเป็น "${statusText}"?`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${bookingId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        status: newStatus,
+                        vehicle_id: parseInt(vehicleId)
+                    })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert(result.message);
+                    fetchBookings(); // โหลดข้อมูลใหม่ลงตารางทันที
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้: ' + error.message);
+            }
+        }
+
+        window.onload = fetchBookings;
+    </script>
+</body>
+</html>
